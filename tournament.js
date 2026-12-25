@@ -1,5 +1,8 @@
 // Tournament rules only: no networking or boards, so they can be tested on their own.
-const FORMATS = { knockout: 'Knockout', king: 'King of the Table', lives: 'Two Lives', bounty: 'Bounty Race' };
+const FORMATS = { knockout: 'Knockout', king: 'King of the Table', lives: 'Two Lives', bounty: 'Bounty Race',
+  roundrobin: 'Round Robin', swiss: 'Swiss', arena: 'Arena', team: 'Team Battle' };
+const TIMED = ['bounty', 'arena'];
+const SCORED = ['bounty', 'arena', 'roundrobin', 'swiss', 'team']; // draws count instead of being replayed
 const PICK_MS = 30000;
 
 class Tournament {
@@ -11,7 +14,7 @@ class Tournament {
     this.champion = null;
     this.over = false;
     this.nextId = 1;
-    this.ends = format === 'bounty' ? now() + minutes * 60000 : null;
+    this.ends = TIMED.includes(format) ? now() + minutes * 60000 : null;
     this.finalStage = false;
     this.start();
   }
@@ -24,6 +27,7 @@ class Tournament {
   playing(id) { return [...this.matches.values()].some(m => m.black === id || m.white === id); }
 
   match(black, white, extra = {}) {
+    if (!extra.replay && this.rng() < 0.5) [black, white] = [white, black]; // random colours
     const m = { id: this.nextId++, black, white, replay: false, final: false, ...extra };
     this.offers.delete(black);
     this.offers.delete(white);
@@ -32,6 +36,31 @@ class Tournament {
 
   start() {
     const order = this.shuffle(this.alive());
+    if (this.format === 'arena') return this.update();
+    if (this.format === 'roundrobin') { // circle method: everyone meets everyone once
+      const ring = order.length % 2 ? [...order, null] : [...order];
+      this.schedule = [];
+      for (let r = 0; r < ring.length - 1; r++) {
+        this.schedule.push(Array.from({ length: ring.length / 2 }, (_, i) => [ring[i], ring[ring.length - 1 - i]]));
+        ring.splice(1, 0, ring.pop());
+      }
+      this.rounds = this.schedule.length;
+      this.round = 0;
+      return this.update();
+    }
+    if (this.format === 'swiss') {
+      this.rounds = Math.ceil(Math.log2(order.length));
+      this.round = 0;
+      this.met = new Set();
+      return this.update();
+    }
+    if (this.format === 'team') {
+      this.teams = [order.filter((_, i) => i % 2 === 0), order.filter((_, i) => i % 2 === 1)];
+      this.score = [0, 0];
+      this.rounds = 3;
+      this.round = 0;
+      return this.update();
+    }
     if (this.format === 'king') { this.queue = order.slice(2); return this.match(order[0], order[1]); }
     if (this.format === 'knockout') {
       this.winners = [];
@@ -73,16 +102,19 @@ class Tournament {
     a.last = m.white;
     b.last = m.black;
 
-    if (!winner && (this.format !== 'bounty' || m.final)) {
+    if (!winner && (!SCORED.includes(this.format) || m.final)) {
       this.match(m.white, m.black, { replay: true, final: m.final }); // colours swapped, faster clock
       return;
     }
     if (m.final) return this.finish(winner);
+    const side = id => this.teams[0].includes(id) ? 0 : 1;
 
-    if (!winner) { // bounty draw
+    if (!winner) { // a scored draw
       a.points++;
       b.points++;
-      this.offers.set(this.rng() < 0.5 ? m.black : m.white, null);
+      a.streak = b.streak = 0;
+      if (this.teams) { this.score[side(m.black)]++; this.score[side(m.white)]++; }
+      if (this.format === 'bounty') this.offers.set(this.rng() < 0.5 ? m.black : m.white, null);
       return this.update();
     }
 
@@ -104,9 +136,13 @@ class Tournament {
     } else if (this.format === 'lives') {
       if (--l.lives <= 0) l.in = false;
       this.offers.set(winner, null);
-    } else {
+    } else if (this.format === 'bounty') {
       w.points += 2 + bonus;
       this.offers.set(winner, null);
+    } else {
+      // Arena doubles the points from the third win in a row.
+      w.points += this.format === 'arena' && w.streak >= 3 ? 4 : 2;
+      if (this.teams) this.score[side(winner)] += 2;
     }
     this.update();
   }
@@ -125,7 +161,64 @@ class Tournament {
     else this.update();
   }
 
+  // Highest score wins; a tie for first is settled by one final game.
+  settle() {
+    const p = id => this.players.get(id);
+    const [x, y] = this.shuffle(this.alive()).sort((i, j) => p(j).points - p(i).points || p(j).wins - p(i).wins);
+    if (p(x).points > p(y).points) return this.finish(x);
+    this.finalStage = true;
+    this.match(x, y, { final: true });
+  }
+
+  nextRound() {
+    if (this.matches.size || this.finalStage) return;
+    const p = id => this.players.get(id);
+    if (this.format === 'team') {
+      const [a, b] = this.teams.map(t => t.filter(id => p(id).in));
+      if (!a.length || !b.length) return this.finishTeam(a.length ? 0 : 1);
+      if (this.round >= this.rounds) {
+        if (this.score[0] !== this.score[1]) return this.finishTeam(this.score[0] > this.score[1] ? 0 : 1);
+        this.finalStage = true;
+        const best = t => [...t].sort((i, j) => p(j).points - p(i).points)[0];
+        return this.match(best(a), best(b), { final: true });
+      }
+      const [small, big] = a.length <= b.length ? [a, b] : [b, a];
+      small.forEach((id, i) => this.match(id, big[(i + this.round) % big.length]));
+      this.round++;
+      return;
+    }
+    if (this.round >= this.rounds) return this.settle();
+    if (this.format === 'roundrobin') {
+      for (const [x, y] of this.schedule[this.round++]) if (x && y && p(x).in && p(y).in) this.match(x, y);
+    } else { // swiss: pair similar scores, avoiding rematches where possible
+      const list = this.shuffle(this.alive()).sort((i, j) => p(j).points - p(i).points);
+      if (list.length % 2) {
+        const free = [...list].reverse().find(id => !p(id).bye) || list[list.length - 1];
+        list.splice(list.indexOf(free), 1);
+        p(free).bye = true;
+        p(free).points += 2;
+      }
+      while (list.length) {
+        const x = list.shift();
+        let i = list.findIndex(y => !this.met.has([x, y].sort().join()));
+        if (i < 0) i = 0;
+        const [y] = list.splice(i, 1);
+        this.met.add([x, y].sort().join());
+        this.match(x, y);
+      }
+      this.round++;
+    }
+    if (!this.matches.size) this.nextRound(); // everyone in this round had withdrawn
+  }
+
+  finishTeam(n) {
+    this.finish(this.teams[n][0]);
+    this.champion = this.teams[n][0];
+    this.winningTeam = n;
+  }
+
   finish(champion) {
+    if (this.teams && this.winningTeam === undefined && champion) this.winningTeam = this.teams[0].includes(champion) ? 0 : 1;
     this.champion = champion;
     this.over = true;
     this.matches.clear();
@@ -139,7 +232,22 @@ class Tournament {
     if (alive.length < 2) return this.finish(alive[0] || null);
 
     if (this.format === 'knockout') this.knockoutRound();
-    else if (this.format === 'bounty' && this.now() >= this.ends) {
+    else if (['roundrobin', 'swiss', 'team'].includes(this.format)) return this.nextRound();
+    else if (this.format === 'arena' && this.now() < this.ends) {
+      // Pair everyone who is free, closest scores first; avoid an immediate rematch.
+      const p = id => this.players.get(id);
+      const free = this.shuffle(alive.filter(id => !this.playing(id))).sort((i, j) => p(j).points - p(i).points);
+      while (free.length > 1) {
+        const x = free.shift();
+        const i = free.findIndex(y => alive.length === 2 || p(x).last !== y);
+        if (i < 0) continue;
+        this.match(x, free.splice(i, 1)[0]);
+      }
+      // Two players who just met may be the only ones free; let them play again if nothing else is on.
+      if (!this.matches.size) { const [x, y] = this.shuffle(alive); this.match(x, y); }
+      return;
+    }
+    else if (this.ends && this.now() >= this.ends) {
       this.offers.clear();
       if (!this.matches.size && !this.finalStage) {
         this.finalStage = true;
@@ -164,7 +272,7 @@ class Tournament {
     }
 
     // Nobody playing and nobody able to pick: pair people at random so play continues.
-    if (this.format !== 'knockout' && !this.matches.size && ![...this.offers.values()].some(Boolean)) {
+    if (['king', 'lives', 'bounty'].includes(this.format) && !this.matches.size && ![...this.offers.values()].some(Boolean)) {
       const free = this.shuffle(this.alive());
       if (this.format === 'king') {
         const [x, y] = [...this.queue, ...free.filter(id => !this.queue.includes(id))];
@@ -196,4 +304,4 @@ class Tournament {
   }
 }
 
-module.exports = { Tournament, FORMATS, PICK_MS };
+module.exports = { Tournament, FORMATS, TIMED, PICK_MS };

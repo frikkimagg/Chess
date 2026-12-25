@@ -30,12 +30,16 @@ The picker plays Black. No pick in 30 seconds means an automatic choice. No same
 In a tournament the white clock runs from the start. Draws are replayed at 3+2 with colours swapped (Bounty scores them instead, except in the final).
 A player disconnected for 3 minutes is withdrawn.
 
+## What is in it
+- Rooms of 10 people with 5 tables each. New rooms close after 10 minutes empty; "Main" always stays. At most 100 rooms.
+- Single games against a person or the computer (easy, medium, hard), with optional clocks, draw offers and premove (3+2 and 5+0).
+- 8 tournament formats and 2 chess variants. "How it works" on the site explains each one.
+- Avatars or uploaded pictures, chat per room and table, voice and video calls (up to 8 people).
+
 ## Good to know
-- A restart clears all games.
-- A disconnected player's seat is held for 60 seconds.
-- Anyone with the link can join.
-- Clocks: a seated player picks the time control before the first move. Time starts after White's first move.
-- Chat: one for the lobby and one per table. It is not moderated, and a restart clears it.
-- Voice: up to 8 people per room. It needs https (or localhost). Audio goes directly between browsers, so players can see each other's IP address.
-- Some mobile and office networks block direct audio. To fix that, add a TURN relay with the variables TURN_URL, TURN_USER and TURN_PASS (these are sent to visitors' browsers).
-- Change the number of tables with TABLES in server.js.
+- Everything is kept in memory: a restart or sleep clears rooms, games, pictures and chat.
+- A disconnected player's seat is held for 60 seconds (3 minutes in a tournament).
+- Anyone with the link can join. Chat, pictures and calls are not moderated.
+- Calls need https. Audio and video go directly between browsers, so players can see each other's IP address.
+- Some mobile and office networks block direct calls. A TURN relay fixes that: set TURN_URL, TURN_USER and TURN_PASS (these are sent to visitors' browsers).
+- The computer opponent is modest, and weaker on a slow free server.

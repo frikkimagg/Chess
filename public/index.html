@@ -8,139 +8,487 @@
 :root{--bg:#14181d;--card:#1e252d;--text:#e8eaed;--dim:#94a0ab;--accent:#e0a84a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,sans-serif;padding:12px}
-h1{font-size:1.3rem;margin:4px 0 12px}
-button{font:inherit;border:0;border-radius:8px;padding:8px 14px;background:var(--accent);color:#1a1205;cursor:pointer}
-button.alt{background:#333d48;color:var(--text)}
-input{font:inherit;padding:10px;border-radius:8px;border:1px solid #444;background:var(--card);color:var(--text);width:100%;margin-bottom:10px}
+h1{font-size:1.3rem;margin:4px 0 12px}h3{margin:14px 0 4px}
+button,.filebtn{font:inherit;border:0;border-radius:8px;padding:8px 14px;background:var(--accent);color:#1a1205;cursor:pointer}
+button.alt,.filebtn{background:#333d48;color:var(--text)}
+button:disabled{opacity:.45;cursor:default}
+input,select{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid #444;background:var(--card);color:var(--text)}
 .hidden{display:none!important}
-#join{max-width:340px;margin:15vh auto}
-#grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
-.card{background:var(--card);border-radius:12px;padding:10px}
-.card .board{cursor:pointer}
-.seat{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;margin:4px 0}
 .dim{color:var(--dim);font-size:.9rem}
-.board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;container-type:inline-size;user-select:none}
-.sq{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:10cqw;line-height:1;position:relative}
-.light{background:#ecd9b5}.dark{background:#ae8762}
-.last{box-shadow:inset 0 0 0 100px rgba(255,230,0,.35)}
-.sel{box-shadow:inset 0 0 0 100px rgba(60,160,80,.55)}
-.target::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(30,110,50,.6)}
-.pw{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}.pb{color:#111}
-#room{max-width:560px;margin:0 auto}
-#msg{color:var(--accent);min-height:1.4em}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.card{background:var(--card);border-radius:12px;padding:10px;margin-bottom:12px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.grid .card{margin:0}
+#join{max-width:360px;margin:6vh auto}#join input#name{width:100%}
+#emojis button{background:var(--card);font-size:1.5rem;padding:4px 8px;border:2px solid transparent}
+#emojis button.on{border-color:var(--accent)}
+.av{width:28px;height:28px;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;font-size:22px;vertical-align:middle;margin-right:6px;flex:none}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tabs button{background:var(--card);color:var(--text);padding:12px;border:2px solid transparent}
+.tabs button.on{border-color:var(--accent);font-weight:700}
+.seat{display:flex;align-items:center;gap:8px;min-height:40px;margin:4px 0}
 .time{font-variant-numeric:tabular-nums;font-weight:700;margin-left:auto}
-#moves{overflow-wrap:break-word}
-#tour .card{margin-bottom:12px}
-#tour .row{margin:8px 0 0}
-select{font:inherit;padding:6px;border-radius:8px;background:var(--card);color:var(--text)}
+.board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;container-type:inline-size;user-select:none}
+.sq{aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer}
+.light{background:#ecd9b5}.dark{background:#ae8762}
+.hill{box-shadow:inset 0 0 0 2px #c0392b}
+.last{background-image:linear-gradient(rgba(255,230,0,.4),rgba(255,230,0,.4))}
+.sel{background-image:linear-gradient(rgba(60,160,80,.6),rgba(60,160,80,.6))}
+.pre{background-image:linear-gradient(rgba(70,110,230,.65),rgba(70,110,230,.65))}
+.target::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(30,110,50,.65)}
+.piece{width:92%;height:92%;pointer-events:none}
+.room{max-width:560px;margin:0 auto}
+#msg{color:var(--accent);min-height:1.4em}
 #social{max-width:560px;margin:14px auto 0}
 #log{background:var(--card);border-radius:10px;padding:8px;height:180px;overflow-y:auto;overflow-wrap:anywhere}
 #log div{margin-bottom:4px}
-#say{display:flex;gap:8px;margin-top:8px}#say input{margin:0}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+#say{display:flex;gap:8px;margin-top:8px}#say input{flex:1;min-width:0}
+#videos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+#videos figure{margin:0;position:relative}#videos video{width:100%;aspect-ratio:4/3;object-fit:cover;background:#000;border-radius:8px}
+#videos figure.audio{display:none}
+dialog{background:var(--card);color:var(--text);border:1px solid #444;border-radius:12px;max-width:520px;width:92%;max-height:85vh}
+dialog::backdrop{background:rgba(0,0,0,.6)}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Original piece drawings, so they look the same on every device. -->
+  <symbol id="p" viewBox="0 0 45 45"><circle cx="22.5" cy="13" r="7"/><path d="M17 20h11l-2 4c1 6 4 9 7 12H12c3-3 6-6 7-12z"/><rect x="10" y="36" width="25" height="5" rx="2"/></symbol>
+  <symbol id="r" viewBox="0 0 45 45"><path d="M11 7h6v4h3V7h5v4h3V7h6v10l-4 3v12l4 4H11l4-4V20l-4-3z"/><rect x="9" y="36" width="27" height="5" rx="2"/></symbol>
+  <symbol id="n" viewBox="0 0 45 45"><path d="M13 36c0-9 6-11 8-16l-7 5c-3 2-7-1-5-4l8-11 2-5 5 4c8 2 12 10 11 27z"/><circle cx="20" cy="14" r="1.6" class="detail"/><rect x="10" y="36" width="27" height="5" rx="2"/></symbol>
+  <symbol id="b" viewBox="0 0 45 45"><circle cx="22.5" cy="6.5" r="3"/><path d="M22.5 9c7 5 11 11 9 17l-3 5 2 5H14.500000l2-5-3-5c-2-6 2-12 9-17z"/><path d="M22.5 16v10M18 21h9" class="line"/><rect x="10" y="36" width="25" height="5" rx="2"/></symbol>
+  <symbol id="q" viewBox="0 0 45 45"><path d="M9 14l7 9 1-13 5.500000 12L28 10l1 13 7-9-4 22H13z"/><circle cx="9" cy="12" r="3"/><circle cx="17" cy="8" r="3"/><circle cx="28" cy="8" r="3"/><circle cx="36" cy="12" r="3"/><rect x="11" y="36" width="23" height="5" rx="2"/></symbol>
+  <symbol id="k" viewBox="0 0 45 45"><path d="M20.5 3h4v4h4v4h-4v5h-4v-5h-4V7h4z"/><path d="M22.5 17c5-6 16-3 14 6-1 5-5 8-5 13H13.500000c0-5-4-8-5-13-2-9 9-12 14-6z"/><rect x="11" y="36" width="23" height="5" rx="2"/></symbol>
+</svg>
+
 <form id="join">
   <h1>♞ Chess Tables</h1>
   <input id="name" maxlength="20" placeholder="Your name or alias" required autocomplete="off">
+  <p class="dim">Pick an avatar or upload a picture</p>
+  <div id="emojis" class="row"></div>
+  <div class="row"><label class="filebtn">Upload picture<input id="file" type="file" accept="image/*" class="hidden"></label><span id="preview"></span></div>
   <button>Enter</button>
   <p id="joinErr" class="dim"></p>
 </form>
+
 <main id="app" class="hidden">
-  <h1>♞ Chess Tables <span id="me" class="dim"></span></h1>
+  <div class="row"><h1 style="margin:0;flex:1">♞ Chess Tables</h1><button type="button" id="help" class="alt">ℹ How it works</button></div>
   <div id="msg"></div>
-  <section id="tour"></section>
-  <div id="lobby"><div id="grid"></div><p id="online" class="dim"></p></div>
-  <div id="room" class="hidden"></div>
-  <section id="social">
-    <div class="row"><button type="button" id="voice" class="alt">🎤 Join voice</button><button type="button" id="mute" class="alt hidden">Mute</button><span id="inVoice" class="dim"></span></div>
-    <strong id="chatTitle">Lobby chat</strong>
+  <section id="rooms" class="room hidden">
+    <h3>Choose a room</h3>
+    <div id="roomList"></div>
+    <form id="newRoom" class="row"><input id="roomName" maxlength="24" placeholder="New room name" required><button>Create room</button></form>
+    <p class="dim">Each room holds 10 people. A new room closes after 10 minutes with nobody in it.</p>
+  </section>
+  <section id="view"></section>
+  <section id="social" class="hidden">
+    <div class="row"><button type="button" id="voice" class="alt">🎤 Join voice</button><button type="button" id="video" class="alt">📷 Join with video</button>
+      <button type="button" id="mute" class="alt hidden">Mute</button><button type="button" id="camoff" class="alt hidden">Camera off</button><button type="button" id="hang" class="alt hidden">Leave call</button></div>
+    <div id="inVoice" class="dim"></div>
+    <div id="videos"></div>
+    <strong id="chatTitle">Chat</strong>
     <div id="log"></div>
     <form id="say"><input id="text" maxlength="300" placeholder="Message" autocomplete="off"><button>Send</button></form>
   </section>
-  <div id="audio"></div>
 </main>
+
+<dialog id="info"><div id="infoBody"></div><form method="dialog" class="row"><button>Close</button></form></dialog>
+
 <script>
 const $ = s => document.querySelector(s);
-const G = {k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
-let formats = {}, pickEnd = 0, tourEnd = 0, seatedAt = '', mySid, ice, clocks = [], gotAt = 0, mic = null, peers = new Map(), key, ws, state, open = null, sel = null, joined = false, myName = '';
-// sessionStorage is per tab, so a refresh keeps the seat and a second tab is a separate player.
-try { key = sessionStorage.key_; myName = sessionStorage.name_ || localStorage.name_ || ''; } catch {}
-if (!key) key = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join('');
+const EMOJIS = ['🦊','🐻','🐼','🐺','🦁','🐸','🐧','🦉','🐳','🦄','🐙','🧙'];
+const MODES = {
+  knockout: ['Knockout', 'Losers are out. After each round, winners pick opponents in the order they finished. With an odd number one player gets a free pass.', 'Quick: 2 to 4 rounds.'],
+  king: ['King of the Table', 'One board. The winner stays and picks the next challenger. Three wins in a row takes the crown.', 'Casual. Length varies.'],
+  lives: ['Two Lives', 'Everyone has 2 lives and a loss costs one. Winners pick their next opponent. Last one standing wins.', 'Medium.'],
+  bounty: ['Bounty Race', 'Win 2 points, draw 1, plus 1 for beating the leader. Winners pick opponents. When time is up, the top two play a final.', 'Timed: 15 to 60 minutes.'],
+  roundrobin: ['Round Robin', 'Everyone plays everyone once. Win 1 point, draw ½. A tie for first is settled by a final.', 'Long: with 10 players that is 9 rounds. Best for 4 to 6.'],
+  swiss: ['Swiss', 'Nobody is knocked out. Each round you meet someone on a similar score. A tie for first is settled by a final.', '2 to 4 rounds. Good for 6 to 10.'],
+  arena: ['Arena', 'As soon as you finish you are paired again. Win 2, draw 1, and wins count double from the third in a row. Top two play a final.', 'Timed: 15 to 60 minutes.'],
+  team: ['Team Battle', 'Two random teams, three rounds, a different opponent each round. The team with most points wins.', 'Medium. Good for 6 to 10.'],
+  hill: ['King of the Hill', 'A chess variant: you also win by walking your king to one of the four centre squares (outlined in red).', 'Single game, or choose it for a tournament.'],
+  three: ['Three-check', 'A chess variant: you also win by putting the other king in check three times.', 'Single game, or choose it for a tournament.']
+};
+const RULES_TEXT = `<h3>Buttons during a game</h3><p><b>Resign</b> gives up the game; you keep your seat for a rematch. <b>Leave table</b> frees your seat and appears when no game is in progress.
+<b>Offer draw</b> asks your opponent to agree a draw; they accept or decline, and making a move also declines it.</p>
+<p><b>Colours</b> are drawn at random; a rematch swaps them.</p>
+<p><b>Premove</b> (3+2 and 5+0 games): while your opponent thinks, tap your piece and then a square. It shows blue and is played the instant they move, if still legal. Tap it again to cancel. Pawns premoved to the last row become queens.</p>`;
+
+let key, ws, state = null, cfg = {}, open = null, sel = null, tab = 'single', joined = false, me = { name: '', avatar: EMOJIS[0] };
+let gotAt = 0, pickEnd = 0, tourEnd = 0, seatedAt = '', drawn = '', roomId = null;
+let mySid, mic = null, peers = new Map(), callNames = new Map();
+try { key = sessionStorage.key_; Object.assign(me, JSON.parse(localStorage.me_ || '{}')); } catch {}
+const returning = (() => { try { return !!sessionStorage.in_; } catch { return false; } })();
+if (!key) key = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
 try { sessionStorage.key_ = key; } catch {}
-$('#name').value = myName;
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-function btn(label, fn, cls) { const b = el('button', cls, label); b.onclick = fn; return b; }
-function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+function btn(label, fn, cls) { const b = el('button', cls, label); b.type = 'button'; b.onclick = fn; return b; }
+function select(options, value, onchange) {
+  const s = el('select');
+  for (const [v, label] of options) s.add(new Option(label, v, false, String(v) === String(value)));
+  s.onchange = () => onchange(s.value);
+  return s;
+}
+function avatar(a) {
+  if (a && (a.startsWith('/avatar/') || a.startsWith('data:'))) { const i = el('img', 'av'); i.src = a; i.alt = ''; return i; }
+  return el('span', 'av', a || '🙂');
+}
+const send = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
+
+// ----- joining -----
+$('#name').value = me.name;
+function drawAvatars() {
+  $('#emojis').replaceChildren(...EMOJIS.map(e => btn(e, () => { me.avatar = e; drawAvatars(); }, me.avatar === e ? 'on' : '')));
+  $('#preview').replaceChildren(...(me.avatar.startsWith('data:') ? [avatar(me.avatar), 'Your picture'] : []));
+}
+drawAvatars();
+$('#file').onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try { // crop to a small square before sending
+    const img = await createImageBitmap(file), side = Math.min(img.width, img.height);
+    const c = el('canvas'); c.width = c.height = 96;
+    c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 96, 96);
+    me.avatar = c.toDataURL('image/jpeg', 0.8);
+    drawAvatars();
+  } catch { $('#joinErr').textContent = 'That picture could not be read. Try a JPG or PNG.'; }
+};
+const hello = () => send({ type: 'join', key, name: me.name, avatar: me.avatar });
+$('#join').onsubmit = e => { e.preventDefault(); me.name = $('#name').value.trim(); hello(); };
 
 function connect() {
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
-  ws.onopen = () => { $('#msg').textContent = ''; let back; try { back = sessionStorage.name_; } catch {} if (joined || back) send({type:'join', name:myName, key}); };
-  ws.onclose = () => { stopVoice(); $('#msg').textContent = 'Connection lost. Reconnecting…'; setTimeout(connect, 2000); };
-  ws.onmessage = e => {
-    const m = JSON.parse(e.data);
-    if (m.type === 'hello') { mySid = m.sid; ice = m.ice; clocks = m.clocks; formats = m.formats; view(); return; }
-    if (m.type === 'history') { if (m.room === room()) { $('#log').replaceChildren(); m.lines.forEach(addLine); } return; }
-    if (m.type === 'chat') { if (m.room === room()) addLine(m.line); return; }
-    if (m.type === 'voicelist') {
-      if (m.room !== room()) return;
-      $('#inVoice').textContent = m.peers.length ? 'In voice: ' + m.peers.map(p => p.name).join(', ') : '';
-      for (const sid of [...peers.keys()]) if (!m.peers.some(p => p.sid === sid)) drop(sid);
-      return;
-    }
-    if (m.type === 'peers') { m.sids.forEach(call); return; }
-    if (m.type === 'signal') { signal(m.from, m.data); return; }
-    if (m.type === 'error') { $(joined ? '#msg' : '#joinErr').textContent = m.text; return; }
-    state = m; joined = true; sel = null; gotAt = Date.now();
-    try { sessionStorage.name_ = localStorage.name_ = m.name; } catch {}
-    $('#join').classList.add('hidden'); $('#app').classList.remove('hidden');
-    $('#msg').textContent = '';
-    if (m.tour?.pick) pickEnd = Date.now() + m.tour.pick.left;
-    if (m.tour?.endsIn != null) tourEnd = Date.now() + m.tour.endsIn;
-    // Jump to my board when the tournament gives me a new game.
-    const mineNow = m.tables.findIndex((t, i) => t.match && !t.over && m.mine[i]);
-    const tag = mineNow < 0 ? '' : mineNow + ':' + m.tables[mineNow].w.name + m.tables[mineNow].b?.name;
-    const jump = tag && tag !== seatedAt;
-    seatedAt = tag;
-    if (jump && open !== mineNow) return go(mineNow);
-    render();
-  };
+  ws.onopen = () => { $('#msg').textContent = ''; if (joined || (returning && me.name)) hello(); };
+  ws.onclose = () => { stopCall(); $('#msg').textContent = 'Connection lost. Reconnecting…'; setTimeout(connect, 2000); };
+  ws.onmessage = e => receive(JSON.parse(e.data));
 }
-$('#join').onsubmit = e => { e.preventDefault(); myName = $('#name').value.trim(); send({type:'join', name:myName, key}); };
 
-const room = () => open === null ? 'lobby' : open;
+function enterApp() {
+  joined = true;
+  try { localStorage.me_ = JSON.stringify(me); sessionStorage.in_ = '1'; } catch {}
+  $('#join').classList.add('hidden'); $('#app').classList.remove('hidden');
+}
+
+function receive(m) {
+  if (m.type === 'hello') { cfg = m; mySid = m.sid; enterApp(); if (state) view(); return; }
+  if (m.type === 'rooms') { // I am not in a room
+    stopCall(); state = null; open = null; roomId = null; drawn = '';
+    $('#rooms').classList.remove('hidden'); $('#view').replaceChildren(); $('#social').classList.add('hidden');
+    $('#roomList').replaceChildren(...m.rooms.map(r => {
+      const c = el('div', 'card row');
+      const label = el('span', '', `${r.name} · ${r.n}/10${r.tour ? ' · tournament on' : ''}`); label.style.flex = '1';
+      const b = btn(r.n >= 10 ? 'Full' : 'Enter', () => send({ type: 'enter', room: r.id })); b.disabled = r.n >= 10;
+      c.append(label, b); return c;
+    }));
+    return;
+  }
+  if (m.type === 'error') { $(joined ? '#msg' : '#joinErr').textContent = m.text; return; }
+  if (m.type === 'history') { if (m.view === here()) { $('#log').replaceChildren(); m.lines.forEach(addLine); } return; }
+  if (m.type === 'chat') { if (m.view === here()) addLine(m.line); return; }
+  if (m.type === 'voicelist') {
+    $('#inVoice').textContent = m.peers.length ? 'In the call: ' + m.peers.map(p => p.name).join(', ') : '';
+    for (const sid of [...peers.keys()]) if (!m.peers.some(p => p.sid === sid)) drop(sid);
+    callNames = new Map(m.peers.map(p => [p.sid, p.name])); nameTiles();
+    return;
+  }
+  if (m.type === 'peers') { m.sids.forEach(call); return; }
+  if (m.type === 'signal') { signal(m.from, m.data); return; }
+  if (m.type !== 'state') return;
+  const entered = roomId !== m.room.id;
+  state = m; gotAt = Date.now(); $('#msg').textContent = '';
+  if (m.tour?.pick) pickEnd = Date.now() + m.tour.pick.left;
+  if (m.tour?.endsIn != null) tourEnd = Date.now() + m.tour.endsIn;
+  $('#rooms').classList.add('hidden'); $('#social').classList.remove('hidden');
+  if (entered) { roomId = m.room.id; open = null; sel = null; tab = m.tour ? 'tour' : 'single'; view(); }
+  // Jump to my board when a tournament gives me a new game.
+  const i = m.tables.findIndex((t, i) => t.match && !t.over && m.mine[i]);
+  const tag = i < 0 ? '' : `${i}:${m.tables[i].w?.name}:${m.tables[i].b?.name}`;
+  const jump = tag && tag !== seatedAt;
+  seatedAt = tag;
+  if (jump && open !== i) return go(i);
+  render();
+}
+
+const here = () => (open === null ? 'lobby' : open);
 function view() {
-  $('#chatTitle').textContent = open === null ? 'Lobby chat' : `Table ${open + 1} chat`;
+  $('#chatTitle').textContent = open === null ? 'Room chat' : `Table ${open + 1} chat`;
   $('#log').replaceChildren(); $('#inVoice').textContent = '';
-  send({type:'view', room:room()});
+  send({ type: 'view', view: here() });
 }
-function go(i) { if (open !== i) stopVoice(); open = i; sel = null; view(); render(); }
+function go(i) { if (open !== i) stopCall(); open = i; sel = null; drawn = ''; view(); render(); }
 
+// ----- boards -----
+function pieceSvg(p) {
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), use = document.createElementNS(NS, 'use');
+  const white = p === p.toUpperCase();
+  svg.setAttribute('class', 'piece'); svg.setAttribute('viewBox', '0 0 45 45'); svg.dataset.piece = p;
+  use.setAttribute('href', '#' + p.toLowerCase());
+  use.setAttribute('fill', white ? '#fdfdfd' : '#20242a');
+  use.setAttribute('stroke', white ? '#20242a' : '#e8e8e8');
+  use.setAttribute('stroke-width', '1.3');
+  svg.appendChild(use);
+  return svg;
+}
+function board(t, i, interactive) {
+  const mine = state.mine[i], flip = mine === 'b';
+  const cells = [];
+  for (const row of t.fen.split(' ')[0].split('/')) for (const c of row) {
+    if (c >= '1' && c <= '8') for (let k = 0; k < +c; k++) cells.push(null); else cells.push(c);
+  }
+  const playing = t.w && t.b && !t.over;
+  const myTurn = playing && mine === t.turn;
+  const canPre = playing && mine && mine !== t.turn && (t.tc === '3+2' || t.tc === '5+0');
+  const pre = state.pre[i];
+  const own = p => p && (p === p.toUpperCase() ? 'w' : 'b') === mine;
+  const div = el('div', 'board');
+  for (let n = 0; n < 64; n++) {
+    const idx = flip ? 63 - n : n, r = Math.floor(idx / 8), f = idx % 8;
+    const name = 'abcdefgh'[f] + (8 - r), p = cells[idx];
+    const sq = el('div', 'sq ' + ((r + f) % 2 ? 'dark' : 'light'));
+    sq.dataset.sq = name;
+    if (p) sq.appendChild(pieceSvg(p));
+    if (t.variant === 'hill' && ['d4', 'e4', 'd5', 'e5'].includes(name)) sq.classList.add('hill');
+    if (t.last && (t.last.from === name || t.last.to === name)) sq.classList.add('last');
+    if (interactive) {
+      if (pre && (pre.from === name || pre.to === name)) sq.classList.add('pre');
+      if (sel === name) sq.classList.add('sel');
+      const move = myTurn && t.moves.find(m => m.from === sel && m.to === name);
+      if (move) sq.classList.add('target');
+      sq.onclick = () => {
+        if (myTurn) {
+          if (move) {
+            let promotion;
+            if (move.promotion) {
+              promotion = (prompt('Promote to: q, r, b or n', 'q') || '').trim().toLowerCase();
+              if (!['q', 'r', 'b', 'n'].includes(promotion)) return;
+            }
+            send({ type: 'move', table: i, from: sel, to: name, promotion }); sel = null;
+          } else sel = t.moves.some(m => m.from === name) ? name : null;
+        } else if (canPre) {
+          if (pre && (pre.from === name || pre.to === name)) { send({ type: 'premove', table: i }); sel = null; }
+          else if (own(p)) sel = sel === name ? null : name;
+          else if (sel) { send({ type: 'premove', table: i, from: sel, to: name }); sel = null; }
+        } else return;
+        render(true);
+      };
+    }
+    div.appendChild(sq);
+  }
+  return div;
+}
+
+function seat(t, i, color, buttons) {
+  const row = el('div', 'seat'), p = t[color];
+  const turn = !t.over && t.w && t.b && t.turn === color;
+  if (p) row.append(avatar(p.avatar));
+  const label = `${turn ? '▶ ' : ''}${p ? p.name + (p.online ? '' : ' (away)') : 'Open seat'} · ${color === 'w' ? 'White' : 'Black'}`;
+  // Before the second player sits, colours are not decided yet.
+  row.appendChild(el('span', '', t.w && t.b ? label : p ? p.name + ' is waiting' : 'Open seat'));
+  if (t.variant === 'three') row.appendChild(el('span', 'dim', `checks ${t.checks[color]}/3`));
+  if (t.clock) { const c = el('span', 'time'); c.dataset.table = i; c.dataset.color = color; row.appendChild(c); }
+  return row;
+}
+
+const canSit = (t, i) => {
+  const busy = state.mine.some((m, j) => m && !(state.tables[j].match && state.tables[j].over));
+  const inTour = state.tour?.phase === 'running' && state.tour.joined;
+  return !busy && !inTour && (!(t.w && t.b) || (t.match && t.over)) && !(t.match && !t.over);
+};
+const status = t => t.over || (!t.w || !t.b ? 'Waiting for an opponent' : (t.turn === 'w' ? 'White' : 'Black') + ' to move' + (t.check ? ' (check)' : ''));
+const tag = t => [t.variant !== 'standard' ? cfg.variants[t.variant] : '', t.clock ? t.tc : '', t.match ? (t.final ? 'Final' : 'Tournament') : ''].filter(Boolean).join(' · ');
+
+function renderLobby(box) {
+  const top = el('div', 'row');
+  const who = el('span', '', `Room: ${state.room.name} · ${state.online.length}/10`); who.style.flex = '1';
+  top.append(who, btn('Change room', () => confirm('Leave this room?') && send({ type: 'exit' }), 'alt'));
+  const tabs = el('div', 'tabs');
+  tabs.append(btn('♟ Single game', () => { tab = 'single'; render(true); }, tab === 'single' ? 'on' : ''),
+    btn('🏆 Tournament' + (state.tour && state.tour.phase !== 'done' ? ' (on)' : ''), () => { tab = 'tour'; render(true); }, tab === 'tour' ? 'on' : ''));
+  box.append(top, tabs);
+  if (tab === 'tour') { box.append(tourPanel()); if (state.tour?.phase !== 'running') return; }
+  else box.append(el('p', 'dim', 'A single game is just you and one opponent. Take a seat at any table, or play the computer.'));
+  if (state.tour?.pick && tab === 'single') box.append(tourPanel());
+  const grid = el('div', 'grid');
+  state.tables.forEach((t, i) => {
+    const card = el('div', 'card');
+    card.append(el('strong', '', `Table ${i + 1}${tag(t) ? ' · ' + tag(t) : ''}`), seat(t, i, 'b'));
+    const b = board(t, i, false); b.onclick = () => go(i);
+    const actions = el('div', 'row');
+    if (tab === 'single' && canSit(t, i)) actions.append(btn('Join game', () => { send({ type: 'sit', table: i }); go(i); }));
+    actions.append(btn(state.mine[i] ? 'Go to my game' : 'Watch', () => go(i), 'alt'));
+    card.append(b, seat(t, i, 'w'), el('div', 'dim', status(t)), actions);
+    grid.append(card);
+  });
+  box.append(grid, el('p', 'dim', 'Here now: ' + state.online.map(p => p.name).join(', ')));
+}
+
+function renderTable(box) {
+  const i = open, t = state.tables[i], side = state.mine[i];
+  const wrap = el('div', 'room'), bar = el('div', 'row');
+  const playing = t.w && t.b && !t.over, inGame = playing && (t.history.length || t.match);
+  bar.append(btn('← Back', () => go(null), 'alt'));
+  if (side && playing) bar.append(btn('Resign', () => confirm('Resign this game?') && send({ type: 'resign', table: i }), 'alt'));
+  if (side && playing && t.history.length && !t.offer) bar.append(btn('Offer draw', () => send({ type: 'draw', table: i, action: 'offer' }), 'alt'));
+  if (side && t.over && !t.match) bar.append(btn('Rematch', () => send({ type: 'new', table: i })));
+  if (side && !inGame && !(t.match && !t.over)) bar.append(btn('Leave table', () => send({ type: 'leave', table: i }), 'alt'));
+  if (!side && canSit(t, i)) bar.append(btn('Join game', () => send({ type: 'sit', table: i })));
+  wrap.append(bar);
+  if (side && playing && t.offer && t.offer !== side) {
+    const offer = el('div', 'card row');
+    offer.append('Your opponent offers a draw.', btn('Accept', () => send({ type: 'draw', table: i, action: 'accept' })),
+      btn('Decline', () => send({ type: 'draw', table: i, action: 'decline' }), 'alt'));
+    wrap.append(offer);
+  } else if (side && playing && t.offer === side) wrap.append(el('div', 'dim', 'Draw offered. Waiting for an answer.'));
+  if (side && !t.history.length && !t.match) {
+    const set = el('div', 'row'), bot = t.w?.bot || t.b?.bot;
+    set.append(select(cfg.clocks.map(c => [c, c === 'none' ? 'No clock' : 'Clock ' + c]), t.tc, v => send({ type: 'set', table: i, tc: v })));
+    if (!bot) set.append(select(Object.entries(cfg.variants), t.variant, v => send({ type: 'set', table: i, variant: v })));
+    wrap.append(set);
+  }
+  if (!t.w && !t.b && canSit(t, i)) {
+    const row = el('div', 'row');
+    let level = 'medium';
+    row.append('Or play the computer:', select(cfg.levels.map(l => [l, l]), level, v => level = v),
+      btn('Play computer', () => send({ type: 'bot', table: i, level })));
+    wrap.append(row);
+  }
+  if (state.tour?.pick || state.tour?.phase === 'done' && t.match) wrap.append(tourPanel(true));
+  const topColor = side === 'b' ? 'w' : 'b', bottom = topColor === 'w' ? 'b' : 'w';
+  wrap.append(el('strong', '', `Table ${i + 1}${tag(t) ? ' · ' + tag(t) : ''}: ${status(t)}`),
+    seat(t, i, topColor), board(t, i, true), seat(t, i, bottom));
+  if (side && playing && (t.tc === '3+2' || t.tc === '5+0')) wrap.append(el('div', 'dim', 'Premove is on: move during your opponent\'s turn.'));
+  wrap.append(el('p', 'dim', 'Moves: ' + (t.history.map((m, n) => (n % 2 ? '' : (n / 2 + 1) + '. ') + m).join(' ') || 'none yet')));
+  box.append(wrap);
+}
+
+function tourPanel(compact) {
+  const u = state.tour, card = el('div', 'card');
+  const act = (action, extra) => send({ type: 'tour', action, ...extra });
+  const formats = Object.entries(cfg.formats);
+  if (!u) {
+    card.append(el('strong', '', 'Start a tournament (4 to 10 players)'));
+    let format = 'knockout';
+    const about = el('div', 'dim', MODES[format][1]);
+    const row = el('div', 'row');
+    row.append(select(formats, format, v => { format = v; about.textContent = MODES[v][1]; }), btn('Create tournament', () => act('create', { format })));
+    card.append(row, about);
+    return card;
+  }
+  card.append(el('strong', '', '🏆 ' + cfg.formats[u.format] + (u.variant !== 'standard' ? ' · ' + cfg.variants[u.variant] : '')));
+  if (u.phase === 'done') card.append(el('div', '', u.champion ? `👑 ${u.champion} wins!` : 'Tournament over.'));
+  if (u.pick) {
+    const line = el('div'); line.append('Pick your next opponent. ', el('span', 'count'));
+    const row = el('div', 'row');
+    for (const o of u.pick.options) row.append(btn(o.name, () => act('pick', { pid: o.pid })));
+    card.append(line, row);
+  }
+  if (compact) return card;
+  card.append(el('div', 'dim', MODES[u.format][1]));
+  if (u.phase === 'running' && u.round) card.append(el('div', '', u.final ? 'Final match' : u.round));
+  if (u.teamScore) card.append(el('div', '', `Team A ${u.teamScore[0]} – ${u.teamScore[1]} Team B`));
+  if (u.endsIn != null && u.phase === 'running') card.append(el('div', 'ends'));
+  card.append(el('div', '', u.players.map(p => p.name + (p.note ? ` (${p.note})` : '')).join(', ')));
+  const row = el('div', 'row');
+  if (u.phase === 'open') {
+    card.append(el('div', 'dim', `${u.players.length} of 4–10 players joined. Host: ${u.host}`));
+    if (u.isHost) {
+      row.append(select(formats, u.format, v => act('set', { format: v })),
+        select(cfg.clocks.filter(c => c !== 'none').map(c => [c, 'Clock ' + c]), u.tc, v => act('set', { tc: v })),
+        select(Object.entries(cfg.variants), u.variant, v => act('set', { variant: v })));
+      if (u.format === 'bounty' || u.format === 'arena') row.append(select([15, 30, 45, 60].map(n => [n, n + ' min']), u.minutes, v => act('set', { minutes: +v })));
+      const start = btn('Start', () => act('start')); start.disabled = u.players.length < 4; row.append(start);
+    }
+    if (!u.joined) row.append(btn('Join tournament', () => act('join')));
+  }
+  if (u.joined && u.phase !== 'done') row.append(btn('Withdraw', () => confirm('Leave the tournament?') && act('withdraw'), 'alt'));
+  if (u.isHost && u.phase !== 'done') row.append(btn('Cancel tournament', () => confirm('Cancel it for everyone?') && act('cancel'), 'alt'));
+  if (u.phase === 'done') row.append(btn('New tournament', () => act('create', { format: u.format })));
+  card.append(row);
+  return card;
+}
+
+// Rebuild only when something visible changed, so open menus are not closed under your finger.
+function render(force) {
+  if (!state) return;
+  const sig = JSON.stringify([open, sel, tab, state], (k, v) => (k === 'clock' ? !!v && v.running : k === 'left' || k === 'endsIn' ? undefined : v));
+  if (!force && sig === drawn) return tick();
+  drawn = sig;
+  const box = el('div');
+  if (open === null) renderLobby(box); else renderTable(box);
+  $('#view').replaceChildren(box);
+  tick();
+}
+
+const fmt = ms => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+function tick() {
+  if (!state) return;
+  for (const e of document.querySelectorAll('.time')) {
+    const t = state.tables[e.dataset.table], c = e.dataset.color;
+    if (!t.clock) continue;
+    e.textContent = fmt(Math.max(0, t.clock[c] - (t.clock.running && t.turn === c ? Date.now() - gotAt : 0)));
+  }
+  for (const e of document.querySelectorAll('.count')) e.textContent = Math.max(0, Math.ceil((pickEnd - Date.now()) / 1000)) + 's';
+  for (const e of document.querySelectorAll('.ends')) e.textContent = state.tour.final ? 'Final match' : 'Time left: ' + fmt(Math.max(0, tourEnd - Date.now()));
+}
+setInterval(tick, 200);
+
+// ----- chat, rooms, help -----
 function addLine(l) {
-  const d = el('div'); d.append(el('strong', '', l.name + ': '), l.text);
+  const d = el('div'); d.append(avatar(l.avatar), el('strong', '', l.name + ': '), l.text);
   $('#log').appendChild(d); $('#log').scrollTop = $('#log').scrollHeight;
 }
-$('#say').onsubmit = e => { e.preventDefault(); const text = $('#text').value.trim(); if (text) send({type:'chat', text}); $('#text').value = ''; };
+$('#say').onsubmit = e => { e.preventDefault(); const text = $('#text').value.trim(); if (text) send({ type: 'chat', text }); $('#text').value = ''; };
+$('#newRoom').onsubmit = e => { e.preventDefault(); send({ type: 'create', name: $('#roomName').value }); $('#roomName').value = ''; };
+$('#help').onclick = () => {
+  const body = $('#infoBody');
+  body.innerHTML = '<h2>How it works</h2><p><b>Single game</b>: one opponent (a person or the computer). <b>Tournament</b>: 4 to 10 players; one creates it, others join, the creator presses Start.</p><h3>The 10 games and tournaments</h3>';
+  Object.values(MODES).forEach(([name, text, length], n) => {
+    const p = el('p'); p.append(el('b', '', `${n + 1}. ${name}. `), text + ' ', el('span', 'dim', length)); body.append(p);
+  });
+  const rest = el('div'); rest.innerHTML = RULES_TEXT; body.append(rest);
+  $('#info').showModal();
+};
 
-// Voice: each browser connects directly to the others (WebRTC); the server only introduces them.
+// ----- voice and video: browsers connect directly; the server only introduces them -----
+function tile(id, stream, label, muted) {
+  let f = document.getElementById('v' + id);
+  if (!f) {
+    f = el('figure'); f.id = 'v' + id;
+    const v = el('video'); v.autoplay = true; v.playsInline = true; v.muted = muted;
+    f.append(v, el('figcaption', 'dim', label)); $('#videos').append(f);
+  }
+  const v = f.firstChild;
+  v.srcObject = stream; v.play().catch(() => {});
+  return f;
+}
+function nameTiles() { for (const [sid, name] of callNames) { const c = document.querySelector(`#v${sid} figcaption`); if (c) c.textContent = name; } }
+const showIfVideo = (f, track) => f.classList.toggle('audio', !track || track.muted);
 function peer(sid) {
-  const pc = new RTCPeerConnection({ iceServers: ice }), audio = el('audio');
-  audio.autoplay = true; $('#audio').appendChild(audio);
-  const p = { pc, audio, queue: [] };
+  const pc = new RTCPeerConnection({ iceServers: cfg.ice });
+  const p = { pc, queue: [] };
   peers.set(sid, p);
   mic.getTracks().forEach(t => pc.addTrack(t, mic));
-  pc.onicecandidate = e => e.candidate && send({type:'signal', to:sid, data:{candidate:e.candidate}});
-  pc.ontrack = e => { audio.srcObject = e.streams[0]; audio.play().catch(() => {}); };
-  pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') $('#msg').textContent = 'Could not connect voice to one player (network blocked).'; };
+  const remote = new MediaStream();
+  pc.onicecandidate = e => e.candidate && send({ type: 'signal', to: sid, data: { candidate: e.candidate } });
+  pc.ontrack = e => {
+    remote.addTrack(e.track);
+    const f = tile(sid, remote, '', false);
+    nameTiles();
+    const update = () => { showIfVideo(f, remote.getVideoTracks()[0]); };
+    e.track.onunmute = e.track.onmute = update;
+    // An audio-only guest still needs the hidden element so that sound plays.
+    update();
+  };
+  pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') $('#msg').textContent = 'Could not connect the call to one player (network blocked).'; };
   return p;
 }
 async function call(sid) {
   if (!mic) return;
   const { pc } = peer(sid);
+  if (!mic.getVideoTracks().length) pc.addTransceiver('video', { direction: 'recvonly' }); // so I can still see others
   await pc.setLocalDescription(await pc.createOffer());
-  send({type:'signal', to:sid, data:{sdp:pc.localDescription}});
+  send({ type: 'signal', to: sid, data: { sdp: pc.localDescription } });
 }
 async function signal(sid, data) {
   if (!mic) return;
@@ -150,192 +498,41 @@ async function signal(sid, data) {
     for (const c of p.queue.splice(0)) await p.pc.addIceCandidate(c);
     if (data.sdp.type === 'offer') {
       await p.pc.setLocalDescription(await p.pc.createAnswer());
-      send({type:'signal', to:sid, data:{sdp:p.pc.localDescription}});
+      send({ type: 'signal', to: sid, data: { sdp: p.pc.localDescription } });
     }
   } else if (p.pc.remoteDescription) await p.pc.addIceCandidate(data.candidate);
   else p.queue.push(data.candidate);
 }
-function drop(sid) { const p = peers.get(sid); if (p) { p.pc.close(); p.audio.remove(); peers.delete(sid); } }
-function stopVoice() {
+function drop(sid) { const p = peers.get(sid); if (p) { p.pc.close(); peers.delete(sid); document.getElementById('v' + sid)?.remove(); } }
+function callButtons(on, video) {
+  for (const [id, show] of [['voice', !on], ['video', !on], ['mute', on], ['camoff', on && video], ['hang', on]]) $('#' + id).classList.toggle('hidden', !show);
+  $('#mute').textContent = 'Mute'; $('#camoff').textContent = 'Camera off';
+}
+function stopCall() {
   if (!mic) return;
-  send({type:'voice', on:false});
+  send({ type: 'voice', on: false });
   [...peers.keys()].forEach(drop);
   mic.getTracks().forEach(t => t.stop()); mic = null;
-  $('#voice').textContent = '🎤 Join voice'; $('#mute').classList.add('hidden');
+  $('#videos').replaceChildren(); callButtons(false);
 }
-$('#voice').onclick = async () => {
-  if (mic) return stopVoice();
-  const where = room();
+async function startCall(video) {
+  const where = `${roomId}:${here()}`;
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-    if (mic || where !== room()) return stream.getTracks().forEach(t => t.stop());
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true },
+      video: video ? { width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15 } } : false });
+    if (mic || where !== `${roomId}:${here()}`) return stream.getTracks().forEach(t => t.stop());
     mic = stream;
-  } catch { $('#msg').textContent = 'Microphone unavailable. Allow access, and use https (or localhost).'; return; }
-  $('#voice').textContent = 'Leave voice'; $('#mute').textContent = 'Mute'; $('#mute').classList.remove('hidden');
-  send({type:'voice', on:true});
-};
-$('#mute').onclick = () => {
-  const track = mic.getAudioTracks()[0];
-  track.enabled = !track.enabled;
-  $('#mute').textContent = track.enabled ? 'Mute' : 'Unmute';
-};
-
-const fmt = ms => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-const RULES = {
-  knockout: 'Losers are out. After each round the fastest winner picks first.',
-  king: 'One board. The winner stays and picks a challenger. 3 wins in a row takes the crown.',
-  lives: 'Everyone has 2 lives. Winners pick their next opponent. Last one standing wins.',
-  bounty: 'Win 2 points, draw 1, plus 1 for beating the leader. When time is up the top two play a final.'
-};
-let tourShown = '';
-function renderTour() {
-  const u = state.tour, box = $('#tour');
-  // Only rebuild when something changed, so an open dropdown is not closed under your finger.
-  const sig = JSON.stringify(u, (k, v) => (k === 'left' || k === 'endsIn' ? undefined : v)) + open;
-  if (sig === tourShown) return;
-  tourShown = sig;
-  box.replaceChildren();
-  const act = (action, extra) => send({type:'tour', action, ...extra});
-  if (!u) {
-    if (open === null) { const r = el('div', 'row'); r.appendChild(btn('🏆 New tournament', () => act('create'))); r.style.marginBottom = '12px'; box.appendChild(r); }
-    return;
-  }
-  // At a table, only show the panel when there is something to decide or announce.
-  if (open !== null && !u.pick && u.phase !== 'done') return;
-  const card = el('div', 'card'), row = el('div', 'row');
-  card.appendChild(el('strong', '', '🏆 ' + formats[u.format]));
-  if (u.phase === 'done') card.appendChild(el('div', '', u.champion ? `👑 ${u.champion} wins the tournament!` : 'Tournament over.'));
-  if (u.pick) {
-    const t = el('div'); t.append('Pick your next opponent (you play Black). ', el('span', 'count'));
-    const r = el('div', 'row');
-    for (const o of u.pick.options) r.appendChild(btn(o.name, () => act('pick', {pid:o.pid})));
-    card.append(t, r);
-  }
-  if (open === null) {
-    card.appendChild(el('div', 'dim', RULES[u.format]));
-    card.appendChild(el('div', '', u.players.map(p => p.name + (p.note ? ` (${p.note})` : '')).join(', ')));
-    if (u.endsIn != null && u.phase === 'running') card.appendChild(el('div', 'ends'));
-    if (u.phase === 'open') {
-      card.appendChild(el('div', 'dim', `${u.players.length} of 4–10 players. Host: ${u.host}`));
-      if (u.isHost) {
-        const pick = (options, value, key, num) => {
-          const s = el('select');
-          for (const [v, label] of options) s.add(new Option(label, v, false, v == value));
-          s.onchange = () => act('set', {[key]: num ? +s.value : s.value});
-          row.appendChild(s);
-        };
-        pick(Object.entries(formats), u.format, 'format');
-        pick(clocks.filter(c => c !== 'none').map(c => [c, 'Clock ' + c]), u.tc, 'tc');
-        if (u.format === 'bounty') pick([30, 45, 60].map(n => [n, n + ' min']), u.minutes, 'minutes', true);
-        const start = btn('Start', () => act('start')); start.disabled = u.players.length < 4; row.appendChild(start);
-      }
-      if (!u.joined) row.appendChild(btn('Join', () => act('join')));
-    }
-    if (u.joined && u.phase !== 'done') row.appendChild(btn('Withdraw', () => confirm('Leave the tournament?') && act('withdraw'), 'alt'));
-    if (u.isHost && u.phase !== 'done') row.appendChild(btn('Cancel tournament', () => confirm('Cancel it for everyone?') && act('cancel'), 'alt'));
-    if (u.phase === 'done') row.appendChild(btn('New tournament', () => act('create')));
-    card.appendChild(row);
-  }
-  box.appendChild(card);
+  } catch { $('#msg').textContent = `${video ? 'Camera or microphone' : 'Microphone'} unavailable. Allow access, and use https.`; return; }
+  if (video) tile('me', mic, 'You', true);
+  callButtons(true, video);
+  send({ type: 'voice', on: true });
 }
+$('#voice').onclick = () => startCall(false);
+$('#video').onclick = () => startCall(true);
+$('#hang').onclick = stopCall;
+$('#mute').onclick = () => { const t = mic.getAudioTracks()[0]; t.enabled = !t.enabled; $('#mute').textContent = t.enabled ? 'Mute' : 'Unmute'; };
+$('#camoff').onclick = () => { const t = mic.getVideoTracks()[0]; t.enabled = !t.enabled; $('#camoff').textContent = t.enabled ? 'Camera off' : 'Camera on'; };
 
-function tick() {
-  if (!state) return;
-  for (const e of document.querySelectorAll('.count')) e.textContent = Math.max(0, Math.ceil((pickEnd - Date.now()) / 1000)) + 's';
-  for (const e of document.querySelectorAll('.ends')) e.textContent = state.tour.final ? 'Final match' : 'Time left: ' + fmt(Math.max(0, tourEnd - Date.now()));
-  for (const e of document.querySelectorAll('.time')) {
-    const t = state.tables[e.dataset.table], c = e.dataset.color;
-    if (!t.clock) continue; // leftover element from a board that has since been reset
-    const used = t.clock.running && t.turn === c ? Date.now() - gotAt : 0;
-    e.textContent = fmt(Math.max(0, t.clock[c] - used));
-  }
-}
-setInterval(tick, 200);
-
-function board(t, i, interactive) {
-  const flip = state.mine[i] === 'b';
-  const cells = [];
-  t.fen.split(' ')[0].split('/').forEach(row => {
-    for (const c of row) { if (c >= '1' && c <= '8') for (let k = 0; k < +c; k++) cells.push(null); else cells.push(c); }
-  });
-  const myTurn = state.mine[i] === t.turn && t.w && t.b && !t.over;
-  const div = el('div', 'board');
-  for (let n = 0; n < 64; n++) {
-    const idx = flip ? 63 - n : n, r = Math.floor(idx / 8), f = idx % 8;
-    const name = 'abcdefgh'[f] + (8 - r), p = cells[idx];
-    const sq = el('div', 'sq ' + ((r + f) % 2 ? 'dark' : 'light'));
-    if (p) sq.appendChild(el('span', p === p.toUpperCase() ? 'pw' : 'pb', G[p.toLowerCase()] + '\uFE0E'));
-    if (t.last && (t.last.from === name || t.last.to === name)) sq.classList.add('last');
-    if (interactive) {
-      if (sel === name) sq.classList.add('sel');
-      const move = t.moves.find(m => m.from === sel && m.to === name);
-      if (move) sq.classList.add('target');
-      sq.onclick = () => {
-        if (!myTurn) return;
-        if (move) {
-          let promotion;
-          if (move.promotion) {
-            const a = (prompt('Promote to: q, r, b or n', 'q') || '').trim().toLowerCase();
-            if (!['q','r','b','n'].includes(a)) return;
-            promotion = a;
-          }
-          send({type:'move', table:i, from:sel, to:name, promotion}); sel = null;
-        } else sel = t.moves.some(m => m.from === name) ? name : null;
-        render();
-      };
-    }
-    div.appendChild(sq);
-  }
-  return div;
-}
-
-function seat(t, i, color) {
-  const row = el('div', 'seat'), p = t[color], label = color === 'w' ? 'White' : 'Black';
-  const turn = !t.over && t.w && t.b && t.turn === color;
-  row.appendChild(el('span', '', `${turn ? '▶ ' : ''}${label}: ${p ? p.name + (p.online ? '' : ' (away)') : 'free'}`));
-  if (t.clock) { const c = el('span', 'time'); c.dataset.table = i; c.dataset.color = color; row.appendChild(c); }
-  if ((!p && !state.mine.some(Boolean) || t.match && t.over && !p) && !(state.tour?.phase === 'running' && state.tour.joined) && !(t.match && !t.over)) row.appendChild(btn('Sit', () => { send({type:'sit', table:i, color}); if (open !== i) go(i); }));
-  return row;
-}
-
-const status = t => t.over || (!t.w || !t.b ? 'Waiting for players' : (t.turn === 'w' ? 'White' : 'Black') + ' to move' + (t.check ? ' (check)' : ''));
-
-function render() {
-  if (!state) return;
-  renderTour();
-  $('#me').textContent = '· ' + state.name;
-  $('#online').textContent = 'Here now: ' + state.online.join(', ');
-  $('#lobby').classList.toggle('hidden', open !== null);
-  $('#room').classList.toggle('hidden', open === null);
-  if (open === null) {
-    $('#grid').replaceChildren(...state.tables.map((t, i) => {
-      const card = el('div', 'card');
-      card.append(el('strong', '', 'Table ' + (i + 1) + (t.clock ? ' · ' + t.tc : '')), seat(t, i, 'b'));
-      const b = board(t, i, false); b.onclick = () => go(i);
-      card.append(b, seat(t, i, 'w'), el('div', 'dim', status(t)), btn(state.mine[i] ? 'Play' : 'Watch', () => go(i), 'alt'));
-      return card;
-    }));
-    tick();
-    return;
-  }
-  const t = state.tables[open], side = state.mine[open];
-  const top = side === 'b' ? 'w' : 'b', bottom = top === 'w' ? 'b' : 'w';
-  const bar = el('div', 'seat');
-  bar.appendChild(btn('← All tables', () => go(null), 'alt'));
-  if (side && !t.over && t.w && t.b) bar.appendChild(btn('Resign', () => confirm('Resign this game?') && send({type:'resign', table:open}), 'alt'));
-  if (side && t.over && !t.match) bar.appendChild(btn('Rematch', () => send({type:'new', table:open})));
-  if (side && !t.match) bar.appendChild(btn('Stand up', () => confirm('Leave your seat? Mid-game this counts as resigning.') && send({type:'leave', table:open}), 'alt'));
-  if (side && !t.history.length && !t.match) {
-    const pick = el('select');
-    for (const c of clocks) pick.add(new Option(c === 'none' ? 'No clock' : 'Clock ' + c, c, false, c === t.tc));
-    pick.onchange = () => send({type:'clock', table:open, tc:pick.value});
-    bar.appendChild(pick);
-  }
-  bar.classList.add('row');
-  $('#room').replaceChildren(bar, el('strong', '', `Table ${open + 1}${t.final ? ' · Final' : t.match ? ' · Tournament' : ''}: ${status(t)}`), seat(t, open, top), board(t, open, true), seat(t, open, bottom),
-    el('p', 'dim', 'Moves: ' + (t.history.map((m, n) => (n % 2 ? '' : (n / 2 + 1) + '. ') + m).join(' ') || 'none yet')));
-  tick();
-}
 connect();
 </script>
 </body>

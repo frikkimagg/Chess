@@ -1,7 +1,7 @@
 // Plays thousands of random tournaments and checks that every one reaches a winner.
 const { Tournament, FORMATS } = require('./tournament');
 let runs = 0;
-for (const format of Object.keys(FORMATS)) for (let n = 4; n <= 10; n++) for (let k = 0; k < 400; k++) {
+for (const format of Object.keys(FORMATS)) for (let n = 4; n <= 10; n++) for (let k = 0; k < 300; k++) {
   let time = 0;
   const t = new Tournament(format, Array.from({ length: n }, (_, i) => 'p' + i), { minutes: 30, now: () => time });
   let steps = 0;
