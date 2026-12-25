@@ -32,7 +32,8 @@ A player disconnected for 3 minutes is withdrawn.
 
 ## What is in it
 - Rooms of 10 people with 5 tables each. New rooms close after 10 minutes empty; "Main" always stays. At most 100 rooms.
-- Single games against a person or the computer (easy, medium, hard), with optional clocks, draw offers and premove (3+2 and 5+0).
+- Single games against a person or the computer (easy, medium, hard), with optional clocks, draw offers, premove and a captured-pieces score.
+- The person who creates a room is its admin: background picture and removing people. "Main" has no admin.
 - 8 tournament formats and 2 chess variants. "How it works" on the site explains each one.
 - Avatars or uploaded pictures, chat per room and table, voice and video calls (up to 8 people).
 

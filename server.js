@@ -14,7 +14,6 @@ const MAX_ROOMS = 100;
 const GRACE_MS = Number(process.env.GRACE_MS) || 60000;       // seat held after a disconnect
 const ROOM_IDLE_MS = Number(process.env.ROOM_IDLE_MS) || 600000; // empty rooms close after 10 minutes
 const CLOCKS = { none: null, '3+2': [3, 2], '5+0': [5, 0], '10+0': [10, 0], '15+10': [15, 10], '30+0': [30, 0] };
-const QUICK = ['3+2', '5+0']; // premoves are allowed with these
 const VARIANTS = { standard: 'Standard', hill: 'King of the Hill', three: 'Three-check' };
 const HILL = ['d4', 'e4', 'd5', 'e5'];
 const ICE = [{ urls: 'stun:stun.l.google.com:19302' }];
@@ -30,7 +29,7 @@ const newTable = (tc = 'none', variant = 'standard') => {
     tc, variant, clock: { w: ms, b: ms }, since: null, checks: { w: 0, b: 0 }, offer: null, pre: {} };
 };
 function makeRoom(name) {
-  const room = { id: nextRoom++, name, tables: Array.from({ length: TABLES }, () => newTable()), tour: null, chats: new Map(), emptySince: Date.now() };
+  const room = { id: nextRoom++, name, admin: null, banned: new Set(), bg: null, tables: Array.from({ length: TABLES }, () => newTable()), tour: null, chats: new Map(), emptySince: Date.now() };
   rooms.set(room.id, room);
   return room;
 }
@@ -260,6 +259,7 @@ function exitRoom(id) {
   leaveSeats(room, id);
   for (const ws of u.sockets) { leaveVoice(ws); ws.view = null; }
   u.room = null;
+  if (room.admin === id) room.admin = members(room)[0]?.[0] || null; // pass the role on
   broadcast(room);
 }
 
@@ -295,7 +295,7 @@ function snapshot(room) {
     const o = outcome(t);
     return {
       fen: t.chess.fen(), turn: t.chess.turn(), last: t.last, over: o?.text || null, check: t.chess.inCheck(),
-      history: t.chess.history(), w: person(room, t.w), b: person(room, t.b), tc: t.tc, variant: t.variant,
+      history: t.chess.history(), taken: taken(t.chess), score: material(t.chess), w: person(room, t.w), b: person(room, t.b), tc: t.tc, variant: t.variant,
       checks: t.checks, offer: t.offer, match: !!t.match, final: !!t.final,
       clock: CLOCKS[t.tc] ? { w: Math.max(0, timeLeft(t, 'w')), b: Math.max(0, timeLeft(t, 'b')), running: !!t.since } : null,
       moves: o ? [] : t.chess.moves({ verbose: true }).map(m => ({ from: m.from, to: m.to, promotion: m.promotion }))
@@ -303,16 +303,25 @@ function snapshot(room) {
   });
 }
 
+// Which pieces each side has captured, and who is ahead on the board (pawn = 1).
+const taken = chess => {
+  const out = { w: [], b: [] };
+  for (const m of chess.history({ verbose: true })) if (m.captured) out[m.color].push(m.captured);
+  return out;
+};
+const VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+const material = chess => chess.board().flat().reduce((n, p) => (p ? n + (p.color === 'w' ? 1 : -1) * VALUES[p.type] : n), 0); // + means White is ahead
+
 function broadcast(room) {
   if (!rooms.has(room.id)) return;
   advance(room);
   const tables = snapshot(room);
   const here = members(room);
-  const online = here.filter(([, u]) => u.sockets.size).map(([, u]) => ({ name: u.name, avatar: u.avatar }));
+  const online = here.filter(([, u]) => u.sockets.size).map(([key, u]) => ({ name: u.name, avatar: u.avatar, pid: u.pid, admin: key === room.admin }));
   for (const [id, u] of here) {
     const mine = room.tables.map(t => (t.w === id ? 'w' : t.b === id ? 'b' : null));
     const pre = room.tables.map((t, i) => (mine[i] && t.pre[mine[i]]) || null);
-    const msg = { type: 'state', room: { id: room.id, name: room.name }, tables, mine, pre, online, name: u.name, tour: tourView(room, id) };
+    const msg = { type: 'state', room: { id: room.id, name: room.name, bg: room.bg?.url || null, admin: id === room.admin }, tables, mine, pre, online, name: u.name, tour: tourView(room, id) };
     for (const ws of u.sockets) send(ws, msg);
   }
   room.tables.forEach((_, i) => botTurn(room, i));
@@ -342,6 +351,12 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
     return fs.createReadStream(page).pipe(res);
   }
+  const bg = /^\/background\/(\d+)$/.exec(url);
+  const picture = bg && rooms.get(Number(bg[1]))?.bg?.image;
+  if (picture) {
+    res.writeHead(200, { 'Content-Type': 'image/jpeg', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'max-age=3600' });
+    return res.end(picture);
+  }
   const m = /^\/avatar\/(\d+)$/.exec(url);
   const u = m && [...users.values()].find(x => x.pid === Number(m[1]));
   if (u?.image) {
@@ -352,7 +367,7 @@ const server = http.createServer((req, res) => {
   res.end('Not found');
 });
 
-const wss = new WebSocketServer({ server, maxPayload: 64 * 1024 });
+const wss = new WebSocketServer({ server, maxPayload: 512 * 1024 });
 wss.on('connection', ws => {
   Object.assign(ws, { sid: nextSid++, id: null, view: null, voice: null, sent: [], alive: true });
   ws.on('pong', () => (ws.alive = true));
@@ -377,6 +392,7 @@ wss.on('connection', ws => {
 
 function handle(ws, m) {
   const fail = text => send(ws, { type: 'error', text });
+  if (m.type !== 'background' && JSON.stringify(m).length > 64 * 1024) return;
   if (m.type === 'join') {
     if (ws.id) return;
     const name = String(m.name || '').replace(/\s+/g, ' ').trim().slice(0, 20);
@@ -408,16 +424,40 @@ function handle(ws, m) {
       if ([...rooms.values()].some(r => r.name.toLowerCase() === name.toLowerCase())) return fail('A room with that name exists.');
       if (rooms.size >= MAX_ROOMS) return fail('Too many rooms open. Join one of them.');
     } else if (!room) return fail('That room has closed.');
+    if (room?.banned.has(id) || room?.banned.has(u.name.toLowerCase())) return fail('The admin has removed you from that room.');
     if (room && u.room !== room.id && members(room).length >= ROOM_SIZE) return fail('That room is full (10 people).');
     if (u.room && u.room !== room?.id) exitRoom(id);
     if (!room) room = makeRoom(String(m.name).replace(/\s+/g, ' ').trim().slice(0, 24));
     u.room = room.id;
+    if (!room.admin && room !== MAIN) room.admin = id; // the creator, or the next to arrive if everyone left
     return broadcast(room);
   }
   if (m.type === 'exit') { exitRoom(id); return sendRooms(); }
 
   const room = rooms.get(u.room);
   if (!room) return;
+  if (m.type === 'kick' || m.type === 'background') {
+    if (room.admin !== id) return fail('Only the room admin can do that.');
+    if (m.type === 'kick') {
+      const found = members(room).find(([key, x]) => x.pid === m.pid && key !== id);
+      if (!found) return;
+      const [key, target] = found;
+      room.banned.add(key);
+      room.banned.add(target.name.toLowerCase());
+      exitRoom(key);
+      for (const c of target.sockets) send(c, { type: 'kicked', room: room.name });
+      return sendRooms();
+    }
+    if (m.image === null) room.bg = null;
+    else {
+      const data = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]{100,400000})$/.exec(String(m.image));
+      const image = data && Buffer.from(data[1], 'base64');
+      if (!image || image[0] !== 0xff || image[1] !== 0xd8) return fail('That picture could not be used.');
+      const version = crypto.createHash('sha1').update(image).digest('hex').slice(0, 8);
+      room.bg = { image, url: `/background/${room.id}?v=${version}` };
+    }
+    return broadcast(room);
+  }
   if (m.type === 'view') {
     if (m.view !== 'lobby' && !(Number.isInteger(m.view) && m.view >= 0 && m.view < TABLES)) return;
     if (ws.voice && ws.voice !== `${room.id}:${m.view}`) leaveVoice(ws);
@@ -503,7 +543,7 @@ function handle(ws, m) {
   } else if (m.type === 'move' && side === t.chess.turn() && playing) {
     if (!doMove(t, m.from, m.to, m.promotion) && !t.flag) return fail('Illegal move.');
     runPremove(t);
-  } else if (m.type === 'premove' && side && playing && QUICK.includes(t.tc)) {
+  } else if (m.type === 'premove' && side && playing) {
     const square = /^[a-h][1-8]$/;
     if (!square.test(m.from) || !square.test(m.to)) delete t.pre[side];
     else if (t.chess.turn() === side) { if (!doMove(t, m.from, m.to)) return broadcast(room); runPremove(t); } // it became my turn meanwhile
