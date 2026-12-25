@@ -1,0 +1,41 @@
+# Chess Tables
+5 tables, live spectating, no accounts: visitors just type a name.
+
+## Run on your own computer
+Install Node.js 18 or newer, then in this folder:
+
+    npm install
+    npm start
+
+Open http://localhost:3000
+
+## Put it online free on Render
+1. Create a free account at https://github.com and a new repository.
+2. Choose "uploading an existing file" and drag in everything inside this folder (not the folder itself).
+3. Create an account at https://render.com and sign in with GitHub.
+4. Choose New > Blueprint, pick the repository and confirm. render.yaml fills in the settings.
+5. Open the https://....onrender.com address it gives you and share it.
+
+Free plan limits (check https://render.com/docs/free): the site sleeps after 15 minutes without traffic and takes about a minute to wake;
+750 running hours a month; it can restart at any time, which clears games and tournaments.
+
+## Tournaments
+Press "New tournament" in the lobby. The creator is the host: picks the format and clock, then presses Start once 4 to 10 players have joined.
+- Knockout: losers are out; after each round winners pick in the order they finished.
+- King of the Table: winner stays and picks a challenger; 3 wins in a row wins.
+- Two Lives: each loss costs a life; winners pick; last one standing wins.
+- Bounty Race: win 2, draw 1, +1 for beating the leader; after 30/45/60 minutes the top two play a final.
+
+The picker plays Black. No pick in 30 seconds means an automatic choice. No same opponent twice in a row unless nobody else is left.
+In a tournament the white clock runs from the start. Draws are replayed at 3+2 with colours swapped (Bounty scores them instead, except in the final).
+A player disconnected for 3 minutes is withdrawn.
+
+## Good to know
+- A restart clears all games.
+- A disconnected player's seat is held for 60 seconds.
+- Anyone with the link can join.
+- Clocks: a seated player picks the time control before the first move. Time starts after White's first move.
+- Chat: one for the lobby and one per table. It is not moderated, and a restart clears it.
+- Voice: up to 8 people per room. It needs https (or localhost). Audio goes directly between browsers, so players can see each other's IP address.
+- Some mobile and office networks block direct audio. To fix that, add a TURN relay with the variables TURN_URL, TURN_USER and TURN_PASS (these are sent to visitors' browsers).
+- Change the number of tables with TABLES in server.js.
